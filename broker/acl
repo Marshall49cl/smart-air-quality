@@ -1,0 +1,12 @@
+# Chacun a seulement les droits dont il a besoin.
+user backend
+topic read kit-esp32/14/A/team14/+/telemetry
+topic read kit-esp32/14/A/team14/+/status
+topic read kit-esp32/14/A/team14/+/state
+topic write kit-esp32/14/A/team14/+/command
+
+user esp32
+topic write kit-esp32/14/A/team14/+/telemetry
+topic write kit-esp32/14/A/team14/+/status
+topic write kit-esp32/14/A/team14/+/state
+topic read kit-esp32/14/A/team14/+/command

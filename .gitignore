@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+broker/passwords
+broker/data/
+broker/*.log
+backend/.mongo-local/
+esp32/config/config.h
