@@ -1,0 +1,84 @@
+classDiagram
+  direction TB
+  class User {
+    +String name
+    +String email
+    -String passwordHash
+    +String role
+    +Boolean isActive
+    +Preferences preferences
+    +verifierMotDePasse(motDePasse) Boolean
+    +hacher(motDePasse)$ String
+  }
+  class Preferences {
+    +String theme
+    +String defaultPeriod
+    +String notifications
+  }
+  class Zone {
+    +String name
+    +String description
+    +Thresholds thresholds
+  }
+  class Thresholds {
+    +co2 warn, crit
+    +pm25 warn, crit
+    +temperature min, max
+    +humidity min, max
+  }
+  class Device {
+    +String deviceId
+    +String name
+    +Boolean isOnline
+    +Date lastSeenAt
+    +Led led
+    +Mesure last
+  }
+  class Led {
+    +String mode
+    +String wanted
+    +String state
+  }
+  class Measurement {
+    +Date timestamp
+    +String source
+    +Number temperature
+    +Number humidity
+    +Number co2
+    +Number pm25
+    +Number index
+    +String level
+  }
+  class Alert {
+    +String type
+    +String metric
+    +String severity
+    +String message
+    +String status
+    +Boolean isActive
+  }
+  class Command {
+    +String mode
+    +String led
+    +String status
+    +Date createdAt
+    +Date confirmedAt
+  }
+  class AuditLog {
+    +String actor
+    +String action
+    +String target
+    +Date createdAt
+  }
+  User *-- Preferences
+  Zone *-- Thresholds
+  Device *-- Led
+  User "0..*" --> "0..*" Zone : autorisé sur
+  Device "0..*" --> "0..1" Zone : placé dans
+  Measurement "0..*" --> "1" Zone : mesurée dans
+  Measurement "0..*" --> "1" Device : envoyée par
+  Alert "0..*" --> "1" Zone : concerne
+  Alert "0..*" --> "0..1" User : prise en charge par
+  Command "0..*" --> "1" User : envoyée par
+  Command "0..*" --> "1" Device : destinée à
+  AuditLog "0..*" --> "0..1" User : décrit

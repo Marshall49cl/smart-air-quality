@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant W as Site React
+  participant S as Serveur
+  participant M as MongoDB
+  participant B as Broker MQTT
+  participant E as ESP32
+  U->>W: clic sur « Allumer »
+  W->>S: POST /api/devices/:id/commands (jeton JWT)
+  S->>M: lire l'utilisateur et la carte
+  alt zone non autorisée
+    S->>M: écrire ACCESS_DENIED dans le journal
+    S-->>W: 403 Accès interdit
+  else carte hors ligne
+    S-->>W: 409 Carte hors ligne
+  else autorisé
+    S->>M: enregistrer la commande (SENT)
+    S->>B: command (commandId, led ON)
+    S-->>W: 202 Commande envoyée
+    B->>E: command
+    E->>E: vérifier puis changer la LED
+    E->>B: state (commandId, led ON)
+    B->>S: state
+    S->>M: commande CONFIRMED
+    W->>S: GET /api/zones/:id
+    S-->>W: état réel de la LED
+  end
+  Note over S,E: Sans réponse en 10 secondes, la commande passe à TIMEOUT

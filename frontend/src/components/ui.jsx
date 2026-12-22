@@ -1,5 +1,5 @@
 // Petits éléments réutilisés dans toutes les pages
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { messageErreur } from '../services/api.js';
 import { NIVEAUX, PERIODES } from '../services/format.js';
 
@@ -49,27 +49,26 @@ export function Onglets({ legende, options, valeur, onChange }) {
 
 export const Periode = (props) => <Onglets legende="Période" options={PERIODES} {...props} />;
 
+// Un champ de formulaire : l'étiquette entoure le champ, donc un clic dessus le sélectionne
 export function Champ({ label, aide, children, ...props }) {
-  const id = useId();
   return (
-    <div className="champ">
-      <label htmlFor={id}>{label}</label>
-      {children ? children(id) : <input id={id} {...props} />}
+    <label className="champ">
+      <span>{label}</span>
+      {children ? children : <input {...props} />}
       {aide && <small>{aide}</small>}
-    </div>
+    </label>
   );
 }
 
 // Fenêtre de formulaire : <dialog> gère le clavier (Échap, focus) tout seul
 export function Formulaire({ titre, bouton = 'Enregistrer', onFermer, onValider, danger, children }) {
-  const ref = useRef(null);
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d.open) d.showModal();
-    return () => d.close();
-  }, []);
+
+  // Appelée par React quand la fenêtre apparaît
+  function ouvrir(fenetre) {
+    if (fenetre && !fenetre.open) fenetre.showModal();
+  }
 
   async function envoyer(e) {
     e.preventDefault();
@@ -85,7 +84,7 @@ export function Formulaire({ titre, bouton = 'Enregistrer', onFermer, onValider,
   }
 
   return (
-    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onFermer(); }} aria-label={titre}>
+    <dialog ref={ouvrir} onCancel={(e) => { e.preventDefault(); onFermer(); }} aria-label={titre}>
       <form onSubmit={envoyer}>
         <h2>{titre}</h2>
         {children}

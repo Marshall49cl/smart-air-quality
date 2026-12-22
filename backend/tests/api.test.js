@@ -21,7 +21,7 @@ async function jusqua(fn, quoi, delai = 8000) {
   assert.fail(`Délai dépassé : ${quoi}`);
 }
 
-let base, broker, serveur, io, dossier, url, m, surveiller, arreterMqtt;
+let base, broker, serveur, dossier, url, m, surveiller, arreterMqtt;
 const jetons = {};
 const api = async (chemin, { qui, method = 'GET', body } = {}) => {
   const r = await fetch(url + chemin, {
@@ -57,14 +57,12 @@ before(async () => {
   const { connecterBase } = await import('../src/config/db.js');
   const client = await import('../src/mqtt/client.js');
   ({ surveiller } = await import('../src/services/devices.js'));
-  const { demarrerTempsReel } = await import('../src/services/realtime.js');
   m = await import('../src/models/index.js');
   arreterMqtt = client.arreterMqtt;
 
   await connecterBase(process.env.MONGODB_URI);
   await m.User.create({ name: 'Admin', email: 'admin@test.ma', role: 'ADMIN', passwordHash: await m.User.hacher('admin-1234') });
   serveur = http.createServer(app);
-  io = demarrerTempsReel(serveur, ['http://localhost:5173']);
   await new Promise((r) => serveur.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${serveur.address().port}/api`;
   client.demarrerMqtt();
@@ -73,7 +71,7 @@ before(async () => {
 
 after(async () => {
   await arreterMqtt?.();
-  await io?.close();
+  serveur?.close();
   await mongoose.disconnect();
   broker?.kill();
   await base?.stop();
@@ -244,21 +242,21 @@ test('coupure de la carte : hors ligne, alerte, puis retour', async () => {
   await jusqua(async () => (await lireCarte()).isOnline, 'reprise par une mesure');
 });
 
-test('temps réel : chacun ne reçoit que ses zones', async () => {
-  // Client Socket.IO minimal, sans bibliothèque : connexion par « polling »
-  const sio = url.replace('/api', '/socket.io/?EIO=4&transport=polling');
-  const ouvrir = async (token) => {
-    const { sid } = JSON.parse((await (await fetch(sio)).text()).slice(1));
-    const u = `${sio}&sid=${sid}`;
-    await fetch(u, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: `40${JSON.stringify({ token })}` });
-    return { u, premier: await (await fetch(u)).text() };
-  };
-  assert.match((await ouvrir('faux')).premier, /^44.*INVALID_TOKEN/);
-  const sara = await ouvrir(jetons.sara);
-  assert.match(sara.premier, /^40/);
-  assert.deepEqual([...io.sockets.adapter.rooms.keys()].filter((r) => r.startsWith('zone:')), [`zone:${ids.Salle}`]);
-  await mesurer();
-  assert.match(await (await fetch(sara.u)).text(), /"device"/);
+test('chacun ne voit que les alertes de ses zones', async () => {
+  await m.Alert.create({
+    type: 'OFFLINE', metric: 'connection', severity: 'CRITICAL', zone: ids.Labo, deviceId: 'esp-2', message: 'Panne au labo',
+  });
+  const zones = async (qui) => new Set((await api('/alerts', { qui })).body.data.map((a) => a.zone.name));
+  assert.deepEqual([...(await zones('sara'))], ['Salle']);
+  assert.ok((await zones('admin')).has('Labo'));
+});
+
+test('les périodes impossibles sont refusées', async () => {
+  const essai = async (q) => (await api(`/measurements?zone=${ids.Salle}&${q}`, { qui: 'sara' })).status;
+  assert.equal(await essai('from=2026-12-20&to=2026-12-10'), 422);
+  assert.equal(await essai('from=2020-01-01&to=2026-12-10'), 422);
+  assert.equal(await essai('from=hier'), 422);
+  assert.equal(await essai('from=2026-12-01&to=2026-12-10'), 200);
 });
 
 test('un compte désactivé est bloqué tout de suite', async () => {

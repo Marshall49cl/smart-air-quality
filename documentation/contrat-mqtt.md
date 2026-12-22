@@ -41,7 +41,9 @@ Son **Last Will** est `{"deviceId":"esp32-01","status":"offline"}` sur le même 
 { "commandId": "6b2ab5284deeea9df2592f86", "led": "BLINK" }
 ```
 
-`led` vaut `ON`, `OFF` ou `BLINK`. La carte vérifie la valeur et ignore tout le reste. En mode automatique, le serveur choisit : bon = `OFF`, moyen = `BLINK`, mauvais = `ON`.
+`led` vaut `ON`, `OFF` ou `BLINK`. La carte vérifie la valeur et ignore tout le reste. En mode automatique, le serveur choisit : bon = `OFF`, moyen = `BLINK`, mauvais = `ON`. Pour redescendre, l'indice doit passer 5 points sous la limite.
+
+Si la carte perd le réseau plus de 30 secondes, elle choisit elle-même l'état de sa LED. À son retour, elle publie son état réel et obéit de nouveau au serveur.
 
 ## Réponse : `state`
 

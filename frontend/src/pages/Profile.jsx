@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Champ, Titre } from '../components/ui.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { useLiveContext } from '../contexts/LiveContext.jsx';
+import { useNotification } from '../contexts/NotificationContext.jsx';
 import { api, messageErreur } from '../services/api.js';
 import { PERIODES } from '../services/format.js';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
-  const { notifier } = useLiveContext();
+  const { notifier } = useNotification();
   const [erreur, setErreur] = useState('');
 
   async function envoyer(e, donnees, message) {
@@ -39,19 +39,17 @@ export default function Profile() {
           <h2>Préférences</h2>
           <Champ label="Nom" name="name" defaultValue={user.name} minLength={2} maxLength={60} required />
           <Champ label="Apparence">
-            {(id) => <select id={id} name="theme" defaultValue={p.theme}><option value="light">Claire</option><option value="dark">Sombre</option></select>}
+            <select name="theme" defaultValue={p.theme}><option value="light">Claire</option><option value="dark">Sombre</option></select>
           </Champ>
           <Champ label="Période affichée par défaut">
-            {(id) => <select id={id} name="defaultPeriod" defaultValue={p.defaultPeriod}>{Object.entries(PERIODES).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>}
+            <select name="defaultPeriod" defaultValue={p.defaultPeriod}>{Object.entries(PERIODES).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
           </Champ>
           <Champ label="Notifications à l'écran">
-            {(id) => (
-              <select id={id} name="notifications" defaultValue={p.notifications}>
-                <option value="ALL">Toutes les alertes</option>
-                <option value="CRITICAL">Alertes graves seulement</option>
-                <option value="NONE">Aucune</option>
-              </select>
-            )}
+            <select name="notifications" defaultValue={p.notifications}>
+              <option value="ALL">Toutes les alertes</option>
+              <option value="CRITICAL">Alertes graves seulement</option>
+              <option value="NONE">Aucune</option>
+            </select>
           </Champ>
           <button className="principal">Enregistrer</button>
         </form>

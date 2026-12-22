@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLiveContext } from '../contexts/LiveContext.jsx';
+import { useNotification } from '../contexts/NotificationContext.jsx';
 import { api, messageErreur } from '../services/api.js';
 import { LED } from '../services/format.js';
 
@@ -19,8 +19,8 @@ const CHOIX = [
   ['Éteindre', { mode: 'MANUAL', led: 'OFF' }],
 ];
 
-export function CommandeLed({ device }) {
-  const { notifier } = useLiveContext();
+export function CommandeLed({ device, recharger }) {
+  const { notifier } = useNotification();
   const [envoi, setEnvoi] = useState(false);
   const { mode, wanted, state } = device.led;
   const attente = device.isOnline && state !== wanted;
@@ -29,6 +29,8 @@ export function CommandeLed({ device }) {
     setEnvoi(true);
     try {
       await api.post(`/devices/${device._id}/commands`, ordre);
+      recharger();
+      setTimeout(recharger, 1000); // le temps que la carte réponde
     } catch (e) {
       notifier(messageErreur(e), 'mauvais');
     } finally {

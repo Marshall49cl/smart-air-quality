@@ -4,7 +4,6 @@ import { refuser } from '../middleware/auth.js';
 import { estAdmin, filtreZones, peutVoirZone } from '../services/access.js';
 import { journaliser } from '../services/audit.js';
 import { paginer } from '../services/pagination.js';
-import { diffuser } from '../services/realtime.js';
 
 export async function alertes(req, res) {
   const { status, zone, ...page } = req.valid.query;
@@ -29,7 +28,6 @@ export async function acquitter(req, res) {
     { returnDocument: 'after' },
   );
   if (!maj) throw new ApiError(409, 'NOT_OPEN', "Cette alerte n'est plus ouverte.");
-  diffuser(maj.zone, 'alert', maj);
   await journaliser(req, 'ALERT_ACKNOWLEDGED', maj.deviceId, { metric: maj.metric });
   res.json(maj);
 }

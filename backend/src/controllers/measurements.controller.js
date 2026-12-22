@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { refuser } from '../middleware/auth.js';
+import { ApiError } from '../middleware/errors.js';
 import { Measurement, Zone } from '../models/index.js';
 import { filtreZones, peutVoirZone } from '../services/access.js';
 
@@ -11,11 +12,22 @@ function tailleTranche(from, to) {
   return TRANCHES.find((t) => minutes / t <= 200) ?? 1440;
 }
 
+// Sans dates, on prend les dernières 24 heures
+const JOUR = 24 * 60 * MINUTE;
+function lirePeriode({ from, to }) {
+  const fin = to ?? new Date();
+  const debut = from ?? new Date(fin - JOUR);
+  if (debut >= fin) throw new ApiError(422, 'VALIDATION_ERROR', 'La date de début doit être avant la date de fin.');
+  if (fin - debut > 92 * JOUR) throw new ApiError(422, 'VALIDATION_ERROR', 'Choisis 92 jours maximum.');
+  return { from: debut, to: fin };
+}
+
 const arrondi = (champ, chiffres) => ({ $round: [champ, chiffres] });
 
 // Historique d'une zone : moyenne par tranche de temps
 export async function historique(req, res) {
-  const { zone, from, to } = req.valid.query;
+  const { zone } = req.valid.query;
+  const { from, to } = lirePeriode(req.valid.query);
   if (!peutVoirZone(req.user, zone)) await refuser(req, "Cette zone ne t'est pas attribuée.");
   const binSize = tailleTranche(from, to);
   const data = await Measurement.aggregate([
@@ -57,7 +69,7 @@ export async function historique(req, res) {
 
 // Valeur ajoutée : classement des zones, de la plus saine à la plus polluée
 export async function classement(req, res) {
-  const { from, to } = req.valid.query;
+  const { from, to } = lirePeriode(req.valid.query);
   const zones = await Zone.find(filtreZones(req.user, '_id')).select('name').lean();
   const filtre = { 'meta.zone': { $in: zones.map((z) => z._id) }, timestamp: { $gte: from, $lte: to } };
   // Pourcentage de mesures à ce niveau

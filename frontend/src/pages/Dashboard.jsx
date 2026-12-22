@@ -42,7 +42,7 @@ function Zone({ zone }) {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { data, ...etat } = useApi('/zones', { direct: ['device'] });
+  const { data, ...etat } = useApi('/zones', { auto: true });
   const zones = [...(data?.data ?? [])].sort((a, b) => (b.current?.index ?? -1) - (a.current?.index ?? -1));
   const pire = zones[0];
   const aAerer = pire?.current && pire.current.level !== 'GOOD';

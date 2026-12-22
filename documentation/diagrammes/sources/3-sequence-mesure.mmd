@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  participant E as ESP32
+  participant B as Broker MQTT
+  participant S as Serveur
+  participant M as MongoDB
+  participant W as Site React
+  loop toutes les 5 secondes
+    E->>B: telemetry (température, humidité, CO₂, PM2.5)
+    B->>S: telemetry
+    S->>S: vérifier le message
+    alt message invalide ou carte inconnue
+      S->>S: ignorer et écrire la raison
+    else message correct
+      S->>M: lire les seuils de la zone
+      S->>S: calculer l'indice et le niveau
+      S->>M: enregistrer la mesure
+      S->>M: mettre à jour la carte
+      opt seuil dépassé
+        S->>M: créer ou mettre à jour l'alerte
+      end
+      opt la LED doit changer
+        S->>B: command (ON, OFF ou BLINK)
+        B->>E: command
+      end
+    end
+  end
+  loop toutes les 5 secondes
+    W->>S: GET /api/zones (jeton JWT)
+    S->>M: lire les zones autorisées
+    S-->>W: mesures, niveaux et conseils
+  end

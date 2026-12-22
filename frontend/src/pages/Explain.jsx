@@ -55,6 +55,7 @@ export default function Explain() {
           </table>
         </div>
         <p>Ce sont les limites de départ. Un administrateur peut les changer pour chaque zone.</p>
+        <p>Pour redescendre, la LED attend que la note passe 5 points sous la limite. Ainsi, elle ne change pas sans arrêt.</p>
       </section>
 
       <section>

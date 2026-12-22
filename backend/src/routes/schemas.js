@@ -93,25 +93,13 @@ export const modifierDevice = z
   .partial()
   .refine(pasVide, 'Rien à modifier');
 
-export const commande = z.discriminatedUnion('mode', [
-  z.strictObject({ mode: z.literal('AUTO') }),
-  z.strictObject({ mode: z.literal('MANUAL'), led: z.enum(['ON', 'OFF', 'BLINK']) }),
-]);
+export const commande = z
+  .strictObject({ mode: z.enum(['AUTO', 'MANUAL']), led: z.enum(['ON', 'OFF', 'BLINK']).optional() })
+  .refine((c) => c.mode === 'AUTO' || c.led, { path: ['led'], message: 'Choisis ON, OFF ou BLINK' });
 
-const JOUR = 24 * 60 * 60 * 1000;
-// Sans dates, on prend les dernières 24 heures
-const periode = (champs) =>
-  z
-    .strictObject({ ...champs, from: z.coerce.date().optional(), to: z.coerce.date().optional() })
-    .transform((d) => {
-      const to = d.to ?? new Date();
-      return { ...d, to, from: d.from ?? new Date(to - JOUR) };
-    })
-    .refine((d) => d.from < d.to, { path: ['from'], message: 'La date de début doit être avant la date de fin' })
-    .refine((d) => d.to - d.from <= 92 * JOUR, { path: ['from'], message: '92 jours maximum' });
-
-export const historique = periode({ zone: id });
-export const classement = periode({});
+const periode = { from: z.coerce.date().optional(), to: z.coerce.date().optional() };
+export const historique = z.strictObject({ zone: id, ...periode });
+export const classement = z.strictObject(periode);
 
 export const alertes = z.strictObject({
   ...page,

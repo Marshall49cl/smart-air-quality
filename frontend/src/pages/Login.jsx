@@ -6,16 +6,17 @@ import { messageErreur } from '../services/api.js';
 
 export default function Login() {
   const { connecter } = useAuth();
+  const [email, setEmail] = useState('');
+  const [motDePasse, setMotDePasse] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
   async function envoyer(e) {
     e.preventDefault();
-    const f = new FormData(e.target);
     setEnvoi(true);
     setErreur('');
     try {
-      await connecter(f.get('email'), f.get('password'));
+      await connecter(email, motDePasse);
     } catch (err) {
       setErreur(err.response?.status === 422 ? 'Écris un email et un mot de passe valides.' : messageErreur(err));
       setEnvoi(false);
@@ -27,8 +28,8 @@ export default function Login() {
       <form onSubmit={envoyer}>
         <strong className="marque">Smart Air</strong>
         <h1>Quelle salle faut-il aérer&nbsp;?</h1>
-        <Champ label="Email" name="email" type="email" autoComplete="username" required />
-        <Champ label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
+        <Champ label="Email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+        <Champ label="Mot de passe" name="password" type="password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} autoComplete="current-password" required />
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
         <button className="principal" disabled={envoi}>{envoi ? 'Connexion…' : 'Se connecter'}</button>
         <small>Les comptes sont créés par un administrateur.</small>

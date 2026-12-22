@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Etat, Periode, Titre } from '../components/ui.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
@@ -22,12 +22,18 @@ function Barre({ good, medium, bad }) {
 export default function Compare() {
   const { user } = useAuth();
   const [periode, setPeriode] = useState(user.preferences.defaultPeriod);
-  const params = useMemo(() => ({ from: debutPeriode(periode) }), [periode]);
-  const { data, ...etat } = useApi('/stats/ranking', { params });
+  const [debut, setDebut] = useState(debutPeriode(periode));
+  const { data, ...etat } = useApi('/stats/ranking', { params: { from: debut } });
+
+  function changerPeriode(p) {
+    setPeriode(p);
+    setDebut(debutPeriode(p));
+  }
+
   const lignes = data?.data ?? [];
   return (
     <>
-      <Titre texte="De la zone la plus saine à la plus polluée, selon l'indice moyen." action={<Periode valeur={periode} onChange={setPeriode} />}>
+      <Titre texte="De la zone la plus saine à la plus polluée, selon l'indice moyen." action={<Periode valeur={periode} onChange={changerPeriode} />}>
         Comparaison des zones
       </Titre>
       <Etat {...etat} vide={lignes.length === 0 && 'Aucune mesure sur cette période.'}>

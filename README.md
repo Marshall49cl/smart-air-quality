@@ -2,13 +2,13 @@
 
 Projet IoT, sujet 14 (Smart Air Quality Monitoring), équipe A : BAYSSER Yassine et FARES Bilal.
 
-Des cartes ESP32 envoient la température, l'humidité, le CO₂ et les particules PM2.5 de plusieurs zones. Le site affiche la qualité de l'air en direct, classe les zones, donne des conseils d'aération et commande la LED de chaque carte.
+Des cartes ESP32 envoient la température, l'humidité, le CO₂ et les particules PM2.5 de plusieurs zones. Le site affiche la qualité de l'air, se met à jour toutes les 5 secondes, classe les zones, donne des conseils d'aération et commande la LED de chaque carte.
 
 ```
 ESP32 ──MQTT──► Mosquitto ──MQTT──► Node.js / Express ──► MongoDB
   ▲                                      │
   └────────── commande LED ◄─────────────┤
-                                         └──API REST + Socket.IO──► React
+                                         └──API REST──► React
 ```
 
 ## Installation
@@ -61,7 +61,7 @@ Pour ouvrir le site depuis un téléphone sur le même Wi-Fi : `npm run dev -- -
 npm --prefix backend test
 ```
 
-14 tests, avec une vraie base, un vrai broker et un faux ESP32 : connexion, droits, mesures, alertes, commande de LED, coupure de la carte, temps réel. Si Mosquitto n'est pas dans `C:/Program Files/mosquitto`, indiquer son dossier dans la variable `MOSQUITTO_DIR`.
+15 tests, avec une vraie base, un vrai broker et un faux ESP32 : connexion, droits, mesures, alertes, commande de LED, coupure de la carte. Si Mosquitto n'est pas dans `C:/Program Files/mosquitto`, indiquer son dossier dans la variable `MOSQUITTO_DIR`.
 
 ## Organisation
 

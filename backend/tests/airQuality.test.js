@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as site from '../../frontend/src/services/qualite.js';
-import { calculerIndice, conseils, ledPourNiveau, trouverDepassements } from '../src/services/airQuality.js';
+import { calculerIndice, choisirLed, conseils, trouverDepassements } from '../src/services/airQuality.js';
 
 const seuils = {
   co2: { warn: 800, crit: 1500 },
@@ -34,8 +34,10 @@ test('le pire polluant décide, et la note ne dépasse pas 150', () => {
   assert.equal(calculerIndice(mesure({ co2: 9999, pm25: 999 }), seuils).index, 150);
 });
 
-test('la LED suit le niveau', () => {
-  assert.deepEqual(['GOOD', 'MEDIUM', 'BAD'].map(ledPourNiveau), ['OFF', 'BLINK', 'ON']);
+test('la LED suit le niveau, avec une marge pour redescendre', () => {
+  assert.deepEqual([49, 50, 99, 100].map((i) => choisirLed(i, 'OFF')), ['OFF', 'BLINK', 'BLINK', 'ON']);
+  assert.deepEqual([99, 95, 94].map((i) => choisirLed(i, 'ON')), ['ON', 'ON', 'BLINK']);
+  assert.deepEqual([49, 45, 44].map((i) => choisirLed(i, 'BLINK')), ['BLINK', 'BLINK', 'OFF']);
 });
 
 test('la page « Comprendre la note » utilise le même calcul que le serveur', () => {

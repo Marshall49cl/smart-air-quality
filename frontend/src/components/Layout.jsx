@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { useLiveContext } from '../contexts/LiveContext.jsx';
+import { useNotification } from '../contexts/NotificationContext.jsx';
 
 const LIENS = [
   ['/', 'Zones'],
@@ -26,7 +26,7 @@ const Liens = ({ liste }) =>
 
 export default function Layout() {
   const { user, deconnecter } = useAuth();
-  const { enDirect } = useLiveContext();
+  const { connecte } = useNotification();
   const { pathname } = useLocation();
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => setOuvert(false), [pathname]); // sur téléphone, le menu se ferme après un choix
@@ -37,7 +37,7 @@ export default function Layout() {
       <header className={`menu ${ouvert ? 'ouvert' : ''}`}>
         <div className="menu-tete">
           <strong className="marque">Smart Air</strong>
-          <span className={`direct ${enDirect ? 'oui' : ''}`}>{enDirect ? 'En direct' : 'Reconnexion…'}</span>
+          <span className={`direct ${connecte ? 'oui' : ''}`}>{connecte ? 'Connecté' : 'Reconnexion…'}</span>
           <button className="menu-bouton" aria-expanded={ouvert} aria-controls="navigation" onClick={() => setOuvert(!ouvert)}>
             {ouvert ? 'Fermer' : 'Menu'}
           </button>

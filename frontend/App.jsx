@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import Layout from './src/components/Layout.jsx';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext.jsx';
-import { LiveProvider } from './src/contexts/LiveContext.jsx';
+import { NotificationProvider } from './src/contexts/NotificationContext.jsx';
 import Alerts from './src/pages/Alerts.jsx';
 import Audit from './src/pages/Audit.jsx';
 import Commands from './src/pages/Commands.jsx';
@@ -21,7 +21,7 @@ function Pages() {
   if (!user) return <Login />;
   const admin = user.role === 'ADMIN';
   return (
-    <LiveProvider>
+    <NotificationProvider>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
@@ -39,7 +39,7 @@ function Pages() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </LiveProvider>
+    </NotificationProvider>
   );
 }
 

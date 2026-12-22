@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph C1["1. Objet connecté"]
+    ESP["Carte ESP32<br/>Salle A, LED"]
+    FAUX["Faux ESP32<br/>Laboratoire, Couloir"]
+  end
+  subgraph C2["2. Communication"]
+    MQ["Broker Mosquitto<br/>port 1883, mots de passe et droits"]
+  end
+  subgraph C3["3. Backend"]
+    API["Serveur Node.js / Express<br/>API REST, JWT, règles métier"]
+  end
+  subgraph C4["4. Persistance"]
+    DB[("MongoDB<br/>7 collections")]
+  end
+  subgraph C5["5. Frontend"]
+    WEB["Site React<br/>tableau de bord, alertes, commandes"]
+  end
+  ESP -- "mesures, état" --> MQ
+  FAUX -- "mesures, état" --> MQ
+  MQ -- "ordres LED" --> ESP
+  MQ -- "ordres LED" --> FAUX
+  MQ <-- "MQTT" --> API
+  API <-- "lecture, écriture" --> DB
+  API <-- "API REST (Axios)" --> WEB

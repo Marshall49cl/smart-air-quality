@@ -6,7 +6,7 @@ import { ilYa } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 export default function Devices() {
-  const { data, recharger, ...etat } = useApi('/devices', { direct: ['device'] });
+  const { data, recharger, ...etat } = useApi('/devices', { auto: true });
   const { data: zones } = useApi('/zones');
   const [edition, setEdition] = useState(null);
   const [suppression, setSuppression] = useState(null);
@@ -57,12 +57,10 @@ export default function Devices() {
           )}
           <Champ label="Nom" name="name" defaultValue={edition.name} minLength={2} maxLength={60} required />
           <Champ label="Zone">
-            {(id) => (
-              <select id={id} name="zone" key={zones ? 'pret' : 'attente'} defaultValue={edition.zone?._id ?? ''}>
-                <option value="">Aucune</option>
-                {zones?.data.map((z) => <option key={z._id} value={z._id}>{z.name}</option>)}
-              </select>
-            )}
+            <select name="zone" key={zones ? 'pret' : 'attente'} defaultValue={edition.zone?._id ?? ''}>
+              <option value="">Aucune</option>
+              {zones?.data.map((z) => <option key={z._id} value={z._id}>{z.name}</option>)}
+            </select>
           </Champ>
         </Formulaire>
       )}

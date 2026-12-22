@@ -2,7 +2,6 @@ import { User, Zone } from '../models/index.js';
 import { ApiError, introuvable } from '../middleware/errors.js';
 import { journaliser } from '../services/audit.js';
 import { paginer } from '../services/pagination.js';
-import { deconnecterUtilisateur } from '../services/realtime.js';
 
 const visible = (user) => {
   const { passwordHash, __v, ...reste } = user.toObject();
@@ -38,7 +37,6 @@ export async function modifier(req, res) {
   if (password) infos.passwordHash = await User.hacher(password);
   const user = await User.findByIdAndUpdate(id, infos, { returnDocument: 'after', runValidators: true });
   if (!user) throw introuvable('Utilisateur');
-  deconnecterUtilisateur(id);
   await journaliser(req, 'USER_UPDATED', user.email, { fields: Object.keys(req.valid.body) });
   res.json(visible(user));
 }
@@ -48,7 +46,6 @@ export async function supprimer(req, res) {
   if (req.user.id === id) throw new ApiError(409, 'SELF_LOCKOUT', 'Tu ne peux pas supprimer ton propre compte.');
   const user = await User.findByIdAndDelete(id);
   if (!user) throw introuvable('Utilisateur');
-  deconnecterUtilisateur(id);
   await journaliser(req, 'USER_DELETED', user.email);
   res.status(204).end();
 }

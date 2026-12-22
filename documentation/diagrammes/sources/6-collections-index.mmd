@@ -1,0 +1,70 @@
+erDiagram
+  direction LR
+  users {
+    ObjectId _id PK
+    string email UK "index unique"
+    string passwordHash "bcrypt"
+    string role "ADMIN ou USER"
+    bool isActive
+    ObjectId[] zones FK "index"
+    object preferences "imbriqué"
+  }
+  zones {
+    ObjectId _id PK
+    string name UK "index unique"
+    string description
+    object thresholds "imbriqué"
+  }
+  devices {
+    ObjectId _id PK
+    string deviceId UK "index unique"
+    ObjectId zone FK "index"
+    bool isOnline
+    date lastSeenAt
+    object led "imbriqué"
+    object last "copie dernière mesure"
+  }
+  measurements {
+    date timestamp "timeField, TTL 90 jours"
+    string meta_deviceId "metaField"
+    ObjectId meta_zone FK "index zone + timestamp"
+    string source "real ou simulated"
+    number co2
+    number pm25
+    number temperature
+    number humidity
+    number index
+    string level
+  }
+  alerts {
+    ObjectId _id PK
+    ObjectId zone FK "index zone + openedAt"
+    string deviceId "unique avec metric si active"
+    string metric
+    string severity
+    string status
+    ObjectId acknowledgedBy FK
+  }
+  commands {
+    ObjectId _id PK
+    ObjectId user FK "index user + createdAt"
+    ObjectId zone FK
+    string deviceId
+    string led
+    string status "index status + createdAt"
+  }
+  auditlogs {
+    ObjectId _id PK
+    ObjectId user FK
+    string action "index"
+    string target
+    date createdAt "TTL 180 jours"
+  }
+  users }o--o{ zones : "autorisé sur"
+  zones ||--o{ devices : contient
+  zones ||--o{ measurements : "a pour mesures"
+  zones ||--o{ alerts : "a pour alertes"
+  users ||--o{ commands : envoie
+  zones ||--o{ commands : concerne
+  users |o--o{ alerts : "prend en charge"
+  users |o--o{ auditlogs : "apparaît dans"

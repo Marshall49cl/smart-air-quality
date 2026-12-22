@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Courbe from '../components/Courbe.jsx';
 import { CommandeLed } from '../components/Led.jsx';
@@ -15,31 +15,34 @@ function Historique({ zone }) {
   const { user } = useAuth();
   const [periode, setPeriode] = useState(user.preferences.defaultPeriod);
   const [cle, setCle] = useState('index');
-  const [dates, setDates] = useState(null); // période choisie à la main
+  const [debut, setDebut] = useState(debutPeriode(periode));
+  const [fin, setFin] = useState(null); // rempli seulement si on choisit deux dates
 
-  const params = useMemo(
-    () =>
-      dates
-        ? { zone: zone._id, from: new Date(`${dates.from}T00:00:00`), to: new Date(`${dates.to}T23:59:59`) }
-        : { zone: zone._id, from: debutPeriode(periode) },
-    [zone._id, periode, dates],
-  );
-  const { data, ...etat } = useApi('/measurements', { params, direct: dates ? [] : ['device'] });
+  const params = { zone: zone._id, from: debut };
+  if (fin) params.to = fin;
+  const { data, ...etat } = useApi('/measurements', { params, auto: fin === null });
   const points = data?.data ?? [];
   const mesures = points.reduce((n, p) => n + p.count, 0);
   const simulees = points.reduce((n, p) => n + p.simulated, 0);
 
+  function changerPeriode(p) {
+    setPeriode(p);
+    setDebut(debutPeriode(p));
+    setFin(null);
+  }
+
   function choisirDates(e) {
     e.preventDefault();
-    const f = new FormData(e.target);
-    setDates({ from: f.get('from'), to: f.get('to') });
+    const champs = new FormData(e.target);
+    setDebut(new Date(`${champs.get('from')}T00:00:00`));
+    setFin(new Date(`${champs.get('to')}T23:59:59`));
   }
 
   return (
     <section className="bloc">
       <div className="bloc-tete">
         <h2>Historique</h2>
-        <Periode valeur={dates ? null : periode} onChange={(p) => { setDates(null); setPeriode(p); }} />
+        <Periode valeur={fin ? null : periode} onChange={changerPeriode} />
       </div>
       <div className="bloc-tete">
         <Onglets legende="Mesure affichée" options={NOMS} valeur={cle} onChange={setCle} />
@@ -50,7 +53,7 @@ function Historique({ zone }) {
         </form>
       </div>
       <Etat {...etat} chargement={etat.chargement && !data} vide={points.length === 0 && 'Aucune mesure sur cette période.'}>
-        <Courbe points={points} cle={cle} seuils={zone.thresholds} longue={Boolean(dates) || periode === '7d' || periode === '30d'} />
+        <Courbe points={points} cle={cle} seuils={zone.thresholds} longue={fin !== null || periode === '7d' || periode === '30d'} />
         <p className="legende">
           {nombre(mesures)} mesures, moyenne par tranche de {data?.bucketMinutes} min.{' '}
           {simulees === mesures ? 'Toutes sont simulées.' : simulees > 0 ? `${nombre(simulees)} sont simulées.` : 'Toutes sont réelles.'}
@@ -62,7 +65,7 @@ function Historique({ zone }) {
 
 export default function ZoneDetail() {
   const { id } = useParams();
-  const { data: zone, ...etat } = useApi(`/zones/${id}`, { direct: ['device'] });
+  const { data: zone, ...etat } = useApi(`/zones/${id}`, { auto: true });
   const c = zone?.current;
   return (
     <>
@@ -92,7 +95,7 @@ export default function ZoneDetail() {
                     {d.isOnline ? 'En ligne' : `Hors ligne, vue ${ilYa(d.lastSeenAt)}`}
                   </span>
                 </div>
-                <CommandeLed device={d} />
+                <CommandeLed device={d} recharger={etat.recharger} />
               </section>
             ))}
             <Historique zone={zone} />

@@ -21,8 +21,17 @@ export function calculerIndice(mesure, seuils) {
   return { index, level: niveau(index) };
 }
 
-// En mode automatique, une seule LED suffit à montrer les 3 niveaux
-export const ledPourNiveau = (level) => ({ GOOD: 'OFF', MEDIUM: 'BLINK', BAD: 'ON' })[level];
+// En mode automatique, une seule LED montre les 3 niveaux : OFF = bon, BLINK = moyen, ON = mauvais.
+// Hystérésis : pour redescendre, l'indice doit passer 5 points SOUS la limite.
+// Sinon, la LED changerait sans arrêt quand l'indice oscille autour de 50 ou de 100.
+const MARGE = 5;
+export function choisirLed(index, ledActuelle) {
+  const limiteOn = ledActuelle === 'ON' ? 100 - MARGE : 100;
+  const limiteBlink = ledActuelle === 'OFF' ? 50 : 50 - MARGE;
+  if (index >= limiteOn) return 'ON';
+  if (index >= limiteBlink) return 'BLINK';
+  return 'OFF';
+}
 
 const UNITES = { co2: 'ppm', pm25: 'µg/m³', temperature: '°C', humidity: '%' };
 const fr = (n) => n.toLocaleString('fr-FR');

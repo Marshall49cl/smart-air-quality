@@ -104,7 +104,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 input:not([type='checkbox']), select { width: 100%; padding: 0 10px; background: var(--creux); }
 input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent); }
 .champ { display: grid; gap: 4px; margin-bottom: 16px; max-width: 420px; }
-.champ label, legend { font-weight: 540; font-size: 14px; }
+.champ span, legend { font-weight: 540; font-size: 14px; }
 .erreur { padding: 10px 12px; margin-bottom: 16px; border-radius: 6px; background: var(--mauvais-fond); color: var(--mauvais-texte); }
 
 /* Cadre général */
@@ -257,7 +257,7 @@ dialog .champ { max-width: none; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0 0 4px; padding: 0; border: 0; }
 fieldset legend { margin-bottom: 6px; padding: 0; }
-fieldset .champ label { font-weight: 400; color: var(--encre-2); }
+fieldset .champ span { font-weight: 400; color: var(--encre-2); }
 .cases { gap: 0 12px; margin-bottom: 16px; }
 .cases label, .case { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .case { margin-bottom: 8px; }

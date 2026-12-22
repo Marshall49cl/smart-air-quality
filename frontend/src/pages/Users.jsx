@@ -61,12 +61,10 @@ export default function Users() {
           <Champ label="Email" name="email" type="email" defaultValue={edition.email} autoComplete="off" required />
           <Champ label={edition._id ? 'Nouveau mot de passe' : 'Mot de passe'} name="password" type="password" autoComplete="new-password" minLength={8} required={!edition._id} aide={edition._id ? 'Laisse vide pour ne pas le changer.' : '8 caractères minimum.'} />
           <Champ label="Rôle">
-            {(id) => (
-              <select id={id} name="role" defaultValue={edition.role ?? 'USER'} disabled={edition._id === moi._id}>
-                <option value="USER">Utilisateur</option>
-                <option value="ADMIN">Administrateur</option>
-              </select>
-            )}
+            <select name="role" defaultValue={edition.role ?? 'USER'} disabled={edition._id === moi._id}>
+              <option value="USER">Utilisateur</option>
+              <option value="ADMIN">Administrateur</option>
+            </select>
           </Champ>
           <fieldset className="cases">
             <legend>Zones autorisées</legend>

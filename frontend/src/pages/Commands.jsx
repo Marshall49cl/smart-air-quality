@@ -9,7 +9,7 @@ const ETATS = { SENT: ['En attente', 'moyen'], CONFIRMED: ['Confirmée', 'bon'],
 export default function Commands() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
-  const { data, ...etat } = useApi('/commands', { params: { page }, direct: ['command'] });
+  const { data, ...etat } = useApi('/commands', { params: { page }, auto: true });
   const admin = user.role === 'ADMIN';
   return (
     <>

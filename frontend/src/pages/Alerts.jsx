@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Etat, Onglets, Pages, Titre } from '../components/ui.jsx';
-import { useLiveContext } from '../contexts/LiveContext.jsx';
+import { useNotification } from '../contexts/NotificationContext.jsx';
 import { api, messageErreur } from '../services/api.js';
 import { dateHeure } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
@@ -9,11 +9,11 @@ const FILTRES = { OPEN: 'À traiter', ACKNOWLEDGED: 'Prises en charge', CLOSED: 
 const ETATS = { OPEN: 'À traiter', ACKNOWLEDGED: 'Prise en charge', CLOSED: 'Terminée' };
 
 export default function Alerts() {
-  const { notifier } = useLiveContext();
+  const { notifier } = useNotification();
   const [filtre, setFiltre] = useState('OPEN');
   const [page, setPage] = useState(1);
   const params = { page, ...(filtre !== 'ALL' && { status: filtre }) };
-  const { data, recharger, ...etat } = useApi('/alerts', { params, direct: ['alert'] });
+  const { data, recharger, ...etat } = useApi('/alerts', { params, auto: true });
 
   async function acquitter(a) {
     try {

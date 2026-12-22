@@ -29,12 +29,10 @@ export default function Audit() {
     <>
       <Titre texte="Qui a fait quoi, et quand. Gardé 180 jours.">Journal d'audit</Titre>
       <Champ label="Type d'action">
-        {(id) => (
-          <select id={id} value={action} onChange={(e) => { setAction(e.target.value); setPage(1); }}>
-            <option value="">Toutes</option>
-            {Object.entries(ACTIONS).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-          </select>
-        )}
+        <select value={action} onChange={(e) => { setAction(e.target.value); setPage(1); }}>
+          <option value="">Toutes</option>
+          {Object.entries(ACTIONS).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+        </select>
       </Champ>
       <Etat {...etat} chargement={etat.chargement && !data} vide={data?.data.length === 0 && 'Aucune ligne.'}>
         <div className="tableau">

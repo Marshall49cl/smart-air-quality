@@ -8,3 +8,4 @@ broker/data/
 broker/*.log
 backend/.mongo-local/
 esp32/config/config.h
+~$*
