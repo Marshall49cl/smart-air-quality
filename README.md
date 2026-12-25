@@ -1,6 +1,11 @@
 # Smart Air : surveillance de la qualité de l'air
 
-Projet IoT, sujet 14 (Smart Air Quality Monitoring), équipe A : BAYSSER Yassine et FARES Bilal.
+Projet IoT, sujet 14 (Smart Air Quality Monitoring), équipe A.
+
+| Membre | Compte GitHub | Rôle |
+|---|---|---|
+| BAYSSER Yassine | [Marshall49cl](https://github.com/Marshall49cl) | Serveur, base de données, site React, documentation |
+| FARES Bilal | [BILAL-FARES](https://github.com/BILAL-FARES) | Programme de la carte ESP32, montage, boîtier, photos |
 
 Des cartes ESP32 envoient la température, l'humidité, le CO₂ et les particules PM2.5 de plusieurs zones. Le site affiche la qualité de l'air, se met à jour toutes les 5 secondes, classe les zones, donne des conseils d'aération et commande la LED de chaque carte.
 
